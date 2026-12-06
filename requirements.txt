@@ -1,5 +1,0 @@
-streamlit
-web3
-pandas
-numpy
-scikit-learn
