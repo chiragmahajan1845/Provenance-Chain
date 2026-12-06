@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Provenance Chain — Image Authenticity Ledger</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: #050505;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #fcd34d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .hero-glow {
+      background: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(251, 191, 36, 0.15), transparent);
+    }
+  </style>
+</head>
+<body class="font-sans text-white antialiased">
+
+  <!-- Navbar -->
+  <nav class="fixed top-0 left-0 right-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4">
+      <div class="glass rounded-2xl px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center">
+            <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg>
+          </div>
+          <span class="font-semibold text-lg tracking-tight">Provenance Chain</span>
+        </div>
+
+        <div class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-300">
+          <a href="#features" class="hover:text-white transition">Features</a>
+          <a href="#how" class="hover:text-white transition">How it works</a>
+          <a href="app.html#records" class="hover:text-white transition">Records</a>
+        </div>
+
+        <a href="app.html" class="bg-white text-black text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-gray-100 transition">
+          Launch App
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="relative pt-36 pb-24 overflow-hidden">
+    <div class="absolute inset-0 hero-glow"></div>
+    
+    <div class="max-w-7xl mx-auto px-6 relative">
+      <div class="max-w-4xl mx-auto text-center">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-sm text-gold-400 mb-8">
+          <span class="w-2 h-2 rounded-full bg-gold-400 animate-pulse"></span>
+          Live on Sepolia Testnet
+        </div>
+
+        <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight leading-[1.1] mb-6">
+          Prove the<br>
+          <span class="gradient-text">Original Image</span>
+        </h1>
+
+        <p class="text-xl text-gray-400 max-w-2xl mx-auto mb-12 leading-relaxed">
+          On-chain image authenticity ledger. Register once. Verify forever. 
+          Detect edited copies, check AI-generated signals, and see who registered an image first, with an on-chain timestamp.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a href="app.html" class="w-full sm:w-auto bg-gold-500 hover:bg-gold-400 text-black font-semibold px-8 py-4 rounded-full text-lg transition flex items-center justify-center gap-2">
+            Launch App
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+            </svg>
+          </a>
+          <a href="#how" class="w-full sm:w-auto glass hover:bg-white/5 text-white font-medium px-8 py-4 rounded-full text-lg transition">
+            See how it works
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="py-24">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">Built for truth</h2>
+        <p class="text-gray-400 text-lg">Three layers of verification in one protocol</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <!-- Feature 1 -->
+        <div class="glass rounded-3xl p-8 hover:bg-white/[0.05] transition">
+          <div class="w-12 h-12 rounded-2xl bg-gold-500/10 flex items-center justify-center mb-6">
+            <svg class="w-6 h-6 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">On-Chain Registry</h3>
+          <p class="text-gray-400 leading-relaxed">
+            SHA-256 + perceptual hash permanently written to the blockchain with wallet ownership and timestamp.
+          </p>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="glass rounded-3xl p-8 hover:bg-white/[0.05] transition">
+          <div class="w-12 h-12 rounded-2xl bg-gold-500/10 flex items-center justify-center mb-6">
+            <svg class="w-6 h-6 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">AI Agent Checks</h3>
+          <p class="text-gray-400 leading-relaxed">
+            Finds visually similar edited copies of registered images and adds an estimate of AI-generated content.
+          </p>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="glass rounded-3xl p-8 hover:bg-white/[0.05] transition">
+          <div class="w-12 h-12 rounded-2xl bg-gold-500/10 flex items-center justify-center mb-6">
+            <svg class="w-6 h-6 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">Perceptual Hashing</h3>
+          <p class="text-gray-400 leading-relaxed">
+            Even if the image is resized, compressed or slightly edited — the system still recognizes it.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how" class="py-24">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">How it works</h2>
+        <p class="text-gray-400 text-lg">Three simple steps to permanent proof</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+        <div class="text-center">
+          <div class="w-14 h-14 rounded-full bg-gold-500 text-black font-bold text-xl flex items-center justify-center mx-auto mb-6">1</div>
+          <h3 class="text-xl font-semibold mb-3">Register</h3>
+          <p class="text-gray-400">Upload any image. We compute SHA-256 + pHash and write it on-chain with your wallet.</p>
+        </div>
+        <div class="text-center">
+          <div class="w-14 h-14 rounded-full bg-gold-500 text-black font-bold text-xl flex items-center justify-center mx-auto mb-6">2</div>
+          <h3 class="text-xl font-semibold mb-3">Verify</h3>
+          <p class="text-gray-400">Anyone can upload a file later. The protocol checks exact match, edits, and AI likelihood.</p>
+        </div>
+        <div class="text-center">
+          <div class="w-14 h-14 rounded-full bg-gold-500 text-black font-bold text-xl flex items-center justify-center mx-auto mb-6">3</div>
+          <h3 class="text-xl font-semibold mb-3">Audit</h3>
+          <p class="text-gray-400">Every verdict shows its evidence: the chain record, the hash distance, and the source of each check.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="py-24">
+    <div class="max-w-5xl mx-auto px-6">
+      <div class="glass rounded-3xl p-12 md:p-16 text-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-gold-500/10 to-transparent"></div>
+        <div class="relative">
+          <h2 class="text-3xl md:text-5xl font-bold mb-6">Ready to register your first image?</h2>
+          <p class="text-gray-400 text-lg mb-10 max-w-xl mx-auto">
+            Register an image in under a minute on the Sepolia test network. No real money involved.
+          </p>
+          <a href="app.html" class="inline-flex items-center gap-2 bg-gold-500 hover:bg-gold-400 text-black font-semibold px-10 py-4 rounded-full text-lg transition">
+            Open Provenance Chain
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/10 py-12">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-gold-400 to-gold-600"></div>
+        <span class="font-medium">Provenance Chain</span>
+      </div>
+      <p class="text-gray-500 text-sm">Image Authenticity Ledger • Sepolia Testnet</p>
+      <p class="text-sm text-gray-400">Minor Degree Course project</p>
+    </div>
+  </footer>
+
+</body>
+</html>

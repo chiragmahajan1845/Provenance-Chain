@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Provenance Chain: App</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f59e0b'/%3E%3Cpath d='M20 33l9 9 16-18' stroke='black' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>(function(){try{document.documentElement.setAttribute("data-theme",localStorage.getItem("pc-theme")||"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>
+<style>
+:root{
+  --bg:#050505; --card:rgba(255,255,255,.035); --card2:rgba(255,255,255,.06); --line:rgba(255,255,255,.09);
+  --ink:#F4F4F5; --muted:#9CA3AF; --gold:#F59E0B; --gold2:#FBBF24;
+  --ok:#86EFAC; --okbg:rgba(34,197,94,.10); --okline:rgba(34,197,94,.30);
+  --warn:#FCD34D; --warnbg:rgba(245,158,11,.10); --warnline:rgba(245,158,11,.32);
+  --info:#CBD5E1; --infobg:rgba(148,163,184,.10); --infoline:rgba(148,163,184,.25);
+  --bad:#FCA5A5; --badbg:rgba(239,68,68,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse 80% 40% at 50% -10%,rgba(251,191,36,.12),transparent) #050505 no-repeat;color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:var(--gold2);text-decoration:none} a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}
+.mono,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:20;padding:14px 0}
+.nav-in{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.04);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:18px;padding:10px 18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:1.05rem;color:var(--ink)}
+.logo:hover{text-decoration:none}
+.logo i{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--gold2),#D97706);display:grid;place-items:center}
+.logo svg{width:19px;height:19px;color:#000}
+.nav-r{display:flex;align-items:center;gap:14px}
+.back{color:var(--muted);font-size:.9rem}
+.dot{width:8px;height:8px;border-radius:50%;background:#6B7280}.dot.on{background:#22C55E}.dot.wrong{background:#F59E0B}
+.btn{border:0;border-radius:999px;padding:10px 20px;font-weight:600;transition:.15s}
+.btn.primary{background:var(--gold);color:#000}.btn.primary:hover{background:var(--gold2)}
+.btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}.btn.ghost:hover{background:rgba(255,255,255,.1)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+main{padding:28px 0 60px}
+.app-head h2{margin:0;font-size:2rem;letter-spacing:-.02em} .app-head p{color:var(--muted);margin:6px 0 0}
+.gt{background:linear-gradient(135deg,#FBBF24,#F59E0B 50%,#FCD34D);-webkit-background-clip:text;background-clip:text;color:transparent}
+.settings{margin:22px 0 8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.settings label{font-size:.82rem;color:var(--muted);font-weight:600}
+.settings input{flex:1;min-width:260px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem}
+.settings input:focus{outline:1px solid var(--gold)}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;width:max-content;max-width:100%;margin:16px 0;overflow:auto}
+.tab{border:0;background:transparent;padding:9px 20px;border-radius:999px;font-weight:600;color:var(--muted)}
+.tab.active{background:var(--gold);color:#000}
+.panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:30px;backdrop-filter:blur(12px)}
+.panel.active{display:block}
+.panel h3{margin:0 0 4px;font-size:1.3rem}.sub{color:var(--muted);margin:0 0 20px}
+.drop{display:block;cursor:pointer;border:2px dashed rgba(255,255,255,.18);border-radius:18px;background:rgba(255,255,255,.02);padding:40px 20px;text-align:center;color:var(--muted);transition:.15s}
+.drop:hover,.drop.over{border-color:var(--gold);background:var(--warnbg)}
+.drop b{color:var(--ink)}.drop input{display:none}
+.preview{display:grid;grid-template-columns:260px 1fr;gap:22px;margin-top:24px;align-items:start}
+.preview img{width:100%;border-radius:14px;border:1px solid var(--line);background:#111}
+.kv{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:.85rem;word-break:break-all;margin-top:8px}
+.kv b{display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.kv div+div{margin-top:10px}
+.actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.notice{border-radius:14px;padding:12px 16px;font-size:.93rem;margin-top:14px;border:1px solid transparent}
+.notice.ok{background:var(--okbg);color:var(--ok);border-color:var(--okline)}
+.notice.warn{background:var(--warnbg);color:var(--warn);border-color:var(--warnline)}
+.notice.info{background:var(--infobg);color:var(--info);border-color:var(--infoline)}
+.notice.bad{background:var(--badbg);color:var(--bad);border-color:rgba(239,68,68,.3)}
+.verdict{border-radius:18px;padding:20px 22px;margin-top:24px;border:1px solid transparent}
+.verdict h4{margin:0 0 4px;font-size:1.25rem}.verdict p{margin:0;font-size:.95rem;opacity:.95}
+.verdict.ok{background:var(--okbg);color:var(--ok);border-color:var(--okline)}
+.verdict.warn{background:var(--warnbg);color:var(--warn);border-color:var(--warnline)}
+.verdict.info{background:var(--infobg);color:var(--info);border-color:var(--infoline)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.compare figure{margin:0}
+.compare img{width:100%;border-radius:14px;border:1px solid var(--line);background:#111}
+.compare figcaption{font-size:.85rem;color:var(--muted);margin-top:6px;text-align:center}
+.compare .missing{display:grid;place-items:center;min-height:160px;border:1px dashed rgba(255,255,255,.2);border-radius:14px;color:var(--muted);padding:16px;text-align:center;font-size:.9rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.stat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.stat small{display:block;color:var(--muted);font-size:.78rem}.stat b{font-size:1.15rem}
+.steps{margin-top:24px}
+.steps h5{margin:0 0 10px;font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.step{display:flex;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;background:rgba(255,255,255,.025)}
+.step .ic{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:800;background:var(--infobg);color:var(--info)}
+.step.done .ic{background:var(--okbg);color:var(--ok)}.step.skip .ic{background:rgba(255,255,255,.06);color:#9CA3AF}
+.step .t{font-weight:600}.step .d{color:var(--muted);font-size:.86rem;word-break:break-word}
+.spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--gold);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.07em}
+.scroll{overflow:auto}
+.foot-note{margin-top:22px;color:var(--muted);font-size:.82rem}
+@media(max-width:860px){.preview,.compare,.stats{grid-template-columns:1fr}.back{display:none}}
+/* Refined dashboard styling, following the supplied UI reference */
+:root{
+  --bg:#090b0d; --card:#11161b; --card2:#161c22; --line:rgba(255,255,255,.085);
+  --ink:#eef3f7; --muted:#8b98a4; --gold:#d9a84a; --gold2:#eec06a;
+  --ok:#57ad7c; --okbg:rgba(87,173,124,.12); --okline:rgba(87,173,124,.3);
+  --warn:#eec06a; --warnbg:rgba(217,168,74,.1); --warnline:rgba(217,168,74,.3);
+  --info:#aebbc7; --infobg:rgba(174,187,199,.08); --infoline:rgba(174,187,199,.2);
+  --bad:#db7b70; --badbg:rgba(201,102,90,.12);
+}
+body{background:radial-gradient(1000px 460px at 10% -10%,rgba(217,168,74,.07),transparent 62%),linear-gradient(180deg,#0a0d10,#090b0d 55%,#08090b);font-size:14px}
+.wrap{max-width:1320px}
+.nav-in{background:rgba(17,22,27,.78);border-color:var(--line);border-radius:14px;box-shadow:0 12px 32px -26px #000}
+.logo i{background:linear-gradient(145deg,#eec06a,#bf8f34);box-shadow:0 6px 20px -10px rgba(217,168,74,.8)}
+.btn.primary{background:linear-gradient(180deg,#eec06a,#d9a84a);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px -14px rgba(217,168,74,.9)}
+.btn.primary:hover{background:linear-gradient(180deg,#f3c973,#eec06a);transform:translateY(-1px)}
+.panel{background:linear-gradient(170deg,rgba(255,255,255,.03),rgba(255,255,255,.006)),var(--card);border-radius:16px;box-shadow:0 1px 0 rgba(255,255,255,.035) inset,0 18px 40px -28px rgba(0,0,0,.95)}
+.tabs{border-radius:12px;background:rgba(17,22,27,.78)}
+.tab{border-radius:9px}
+.tab.active{background:linear-gradient(180deg,#eec06a,#d9a84a)}
+.drop{border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.018)}
+.drop:hover,.drop.over{border-color:var(--gold);background:rgba(217,168,74,.07)}
+.notice,.verdict,.kv,.stat{border-radius:12px}
+@media(max-width:860px){.wrap{max-width:100%}}/* Dashboard layout adapted from the supplied reference */
+:root{--bg:#090b0d;--card:#11161b;--card2:#161c22;--line:rgba(255,255,255,.085);--ink:#eef3f7;--muted:#8b98a4;--gold:#d9a84a;--gold2:#eec06a;--ok:#57ad7c;--okbg:rgba(87,173,124,.12);--okline:rgba(87,173,124,.3);--warn:#eec06a;--warnbg:rgba(217,168,74,.1);--warnline:rgba(217,168,74,.3);--info:#aebbc7;--infobg:rgba(174,187,199,.08);--infoline:rgba(174,187,199,.2);--bad:#db7b70;--badbg:rgba(201,102,90,.12)}
+body{background:radial-gradient(1000px 460px at 10% -10%,rgba(217,168,74,.07),transparent 62%),linear-gradient(180deg,#0a0d10,#090b0d 55%,#08090b);font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;font-size:14px}
+.dashboard{min-height:100vh;display:grid;grid-template-columns:280px minmax(0,1fr)}
+.rail{position:sticky;top:0;height:100vh;overflow:auto;padding:26px 20px 18px;border-right:1px solid var(--line);background:linear-gradient(180deg,rgba(22,28,34,.72),rgba(10,13,16,.7));display:flex;flex-direction:column;gap:26px}
+.brand{display:flex;align-items:center;gap:11px;color:var(--ink);text-decoration:none}.brand:hover{text-decoration:none}.brand-mark{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#eec06a,#bf8f34);color:#1a1305;font-size:23px}.brand b,.brand small{display:block}.brand b{font-size:15px}.brand small{font-size:11px;color:var(--muted)}
+.rail-block{display:grid;gap:9px}.rail-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.rail-card{padding:13px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(165deg,rgba(255,255,255,.035),rgba(255,255,255,.008));min-width:0}.network-card{display:flex;align-items:center;gap:10px}.network-card b,.network-card small{display:block}.network-card b{font-size:12px}.network-card small,.rail-card>small{font-size:10px;color:var(--muted)}.network-card em{margin-left:auto;font-size:9px;color:#84d3a4;text-transform:uppercase;font-style:normal}.network-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px rgba(87,173,124,.45)}.rail-card>strong{display:block;font-size:26px;line-height:1.2}.contract-card code{display:block;overflow-wrap:anywhere;font-size:10px;color:var(--ink)}.contract-card a{display:block;margin-top:9px;font-size:10px}.rail-help{border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.018);padding:12px;font-size:11px}.rail-help summary{cursor:pointer;list-style:none;font-weight:600}.rail-help summary span{float:right;color:var(--muted)}.rail-help ol{padding-left:17px;margin:12px 0 2px;color:var(--muted)}.rail-help li{padding:0 0 8px}.rail-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:var(--muted);font-size:10px}
+.stage{min-width:0}.topbar{height:70px;padding:0 34px;border-bottom:1px solid var(--line);background:rgba(9,12,14,.62);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:space-between;gap:16px}.crumbs{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted)}.crumbs i{font-style:normal;opacity:.5}.crumbs b{color:var(--ink);font-weight:600}.topbar-right{display:flex;align-items:center;gap:14px}.chain-pill{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:10px}.chain-pill i{width:6px;height:6px;border-radius:50%;background:var(--ok)}.top-home{font-size:11px;color:var(--muted)}.top-home:hover{color:var(--ink)}.topbar .btn{font-size:12px;padding:9px 16px}
+.wrap{max-width:1180px;padding:36px 34px 56px}.app-head{margin-bottom:23px}.app-head h2{font-size:30px}.settings{padding:13px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.018)}.panel{background:linear-gradient(170deg,rgba(255,255,255,.03),rgba(255,255,255,.006)),var(--card);border-radius:16px;box-shadow:0 1px 0 rgba(255,255,255,.035) inset,0 18px 40px -28px rgba(0,0,0,.95)}.tabs{border-radius:12px;background:rgba(17,22,27,.78)}.tab{border-radius:9px}.tab.active{background:linear-gradient(180deg,#eec06a,#d9a84a)}.drop{border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.018)}.drop:hover,.drop.over{border-color:var(--gold);background:rgba(217,168,74,.07)}.notice,.verdict,.kv,.stat{border-radius:12px}
+@media(max-width:900px){.dashboard{grid-template-columns:220px minmax(0,1fr)}.rail{padding:20px 14px}.topbar{padding:0 20px}.wrap{padding:28px 20px 44px}}
+@media(max-width:700px){.dashboard{display:block}.rail{position:relative;top:auto;height:auto;overflow:visible;border-right:0;border-bottom:1px solid var(--line);padding:14px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.brand{grid-column:1/-1}.rail-block:nth-of-type(4),.rail-block:nth-of-type(5),.rail-foot{display:none}.rail-block{gap:5px}.rail-card{padding:9px}.rail-card>strong{font-size:20px}.stage{width:100%}.topbar{height:auto;min-height:60px;padding:10px 16px;flex-wrap:wrap}.crumbs{display:none}.topbar-right{width:100%;justify-content:flex-end;gap:10px}.chain-pill{margin-right:auto}.top-home{display:none}.wrap{padding:24px 16px 40px}.app-head h2{font-size:25px}.settings{align-items:stretch}.settings label{width:100%}.settings input{min-width:0;width:100%}.panel{padding:20px}}/* New reference UI: theme switch and working batch verification */
+:root{--body-grad:radial-gradient(1000px 460px at 10% -10%,rgba(217,168,74,.07),transparent 62%),linear-gradient(180deg,#0a0d10,#090b0d 55%,#08090b)}
+:root[data-theme="light"]{--bg:#f5f4f0;--card:#fff;--card2:#fbfaf7;--line:rgba(23,26,29,.11);--ink:#161a1e;--muted:#6a7580;--gold:#a97a24;--gold2:#c08f34;--ok:#2f8055;--okbg:rgba(47,128,85,.10);--okline:rgba(47,128,85,.26);--warn:#a97a24;--warnbg:rgba(169,122,36,.10);--warnline:rgba(169,122,36,.28);--info:#48535d;--infobg:rgba(23,26,29,.045);--infoline:rgba(23,26,29,.15);--bad:#b4483c;--badbg:rgba(180,72,60,.10);--body-grad:radial-gradient(1000px 460px at 10% -10%,rgba(169,122,36,.07),transparent 62%),linear-gradient(180deg,#f8f7f3,#f5f4f0 55%,#f2f1ec)}
+body{background:var(--body-grad);background-attachment:fixed;color:var(--ink)}
+:root[data-theme="light"] .rail{background:linear-gradient(180deg,#fff,#f8f7f3)}
+:root[data-theme="light"] .topbar{background:rgba(255,255,255,.78)}
+:root[data-theme="light"] .nav-in,:root[data-theme="light"] .settings,:root[data-theme="light"] .tabs,:root[data-theme="light"] .panel,:root[data-theme="light"] .rail-card,:root[data-theme="light"] .rail-help{background-color:rgba(255,255,255,.76)}
+.theme-toggle{border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);padding:7px 11px;font-size:11px;cursor:pointer}.theme-toggle:hover{background:rgba(255,255,255,.08)}
+.tab-count{display:inline-grid;place-items:center;min-width:19px;height:19px;margin-left:4px;padding:0 5px;border-radius:999px;background:rgba(255,255,255,.12);font-size:10px}.batch-drop input{display:none}.batch-queue{display:grid;gap:7px;margin-top:12px}.batch-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);min-width:0}.batch-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.batch-chip small{color:var(--muted);margin-left:auto;white-space:nowrap}.batch-chip button{border:0;background:transparent;color:var(--muted);cursor:pointer}.batch-summary{margin:14px 0;font-size:12px;color:var(--muted)}.batch-result{margin:10px 0;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02);padding:12px}.batch-result summary{cursor:pointer;font-weight:600}.batch-result h4{margin:0 0 8px}.batch-result .preview{grid-template-columns:160px minmax(0,1fr)}
+:root[data-theme="light"] .batch-chip,:root[data-theme="light"] .batch-result{background:rgba(255,255,255,.8)}</style>
+</head>
+<body>
+<div class="dashboard">
+  <aside class="rail">
+    <a class="brand" href="index.html"><span class="brand-mark">P</span><span><b>Provenance Chain</b><small>Image authenticity ledger</small></span></a>
+    <div class="rail-block"><span class="rail-label">Network</span><div class="rail-card network-card"><i class="network-dot"></i><span><b>Sepolia testnet</b><small>Chain ID 11155111</small></span><em>test</em></div></div>
+    <div class="rail-block"><span class="rail-label">Registered images</span><div class="rail-card"><strong id="rail-count">--</strong><small>records on this contract</small></div></div>
+    <div class="rail-block"><span class="rail-label">Contract</span><div class="rail-card contract-card"><code id="rail-contract">Not configured</code><a id="rail-explorer" href="https://sepolia.etherscan.io" target="_blank" rel="noopener">Open Etherscan</a></div></div>
+    <div class="rail-block"><span class="rail-label">How it works</span><details class="rail-help"><summary>Registration and verification <span>+</span></summary><ol><li>Register an image fingerprint on Sepolia.</li><li>Verify exact or visually similar registered images.</li><li>Review the wallet, timestamp, and matching evidence.</li></ol></details></div>
+    <div class="rail-foot"><span>Provenance Chain</span><span>Test network</span></div>
+  </aside>
+  <div class="stage">
+    <header class="topbar"><div class="crumbs"><span>console</span><i>/</i><b>provenance-chain</b></div><div class="topbar-right"><span class="chain-pill"><i></i>Sepolia testnet</span><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch theme">Theme</button><a class="top-home" href="index.html">Home</a><span class="dot" id="wdot"></span><button class="btn primary" id="wbtn" onclick="connectWallet()">Connect Wallet</button></div></header>
+    <main><div class="wrap"><div class="app-head"><h2>Provenance Chain <span class="gt">App</span></h2><p>Register images with your wallet, verify any image, and browse the on-chain records.</p></div>
+
+  <div class="settings">
+    <label for="contract">Contract (Sepolia)</label>
+    <input id="contract" placeholder="0x... address of the deployed Registry contract" spellcheck="false">
+    <button class="btn ghost" onclick="saveContract()">Save</button>
+  </div>
+  <div id="contractMsg"></div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="register">Register</button>
+    <button class="tab" data-tab="verify">Verify</button>
+    <button class="tab" data-tab="batch">Batch verify <span class="tab-count" id="batch-count">0</span></button>
+    <button class="tab" data-tab="records">Blockchain records</button>
+  </div>
+
+  <section class="panel active" id="p-register">
+    <h3>Register an image</h3>
+    <p class="sub">Only the image fingerprint is written to the blockchain. You confirm the transaction in your wallet.</p>
+    <label class="drop" id="drop-reg"><input type="file" accept="image/png,image/jpeg,image/webp"><b>Drop an image here</b><br>or click to choose a file</label>
+    <div id="reg-out"></div>
+  </section>
+
+  <section class="panel" id="p-verify">
+    <h3>Verify an image</h3>
+    <p class="sub">The agent checks the blockchain first, then looks for edited copies, then extra signals. No wallet needed.</p>
+    <label class="drop" id="drop-ver"><input type="file" accept="image/png,image/jpeg,image/webp"><b>Drop an image to verify</b><br>or click to choose a file</label>
+    <div id="ver-out"></div>
+  </section>
+
+  <section class="panel" id="p-batch">
+    <h3>Batch verify images</h3>
+    <p class="sub">Check multiple files against the Sepolia registry. Each image gets its own hash lookup and evidence.</p>
+    <label class="drop batch-drop" id="drop-batch"><input id="batch-files" type="file" accept="image/png,image/jpeg,image/webp" multiple><b>Drop images here</b><br>or click to choose up to 50 files</label>
+    <div id="batch-msg"></div>
+    <div id="batch-queue" class="batch-queue"></div>
+    <div class="actions"><button class="btn primary" id="run-batch" type="button">Run batch verification</button><button class="btn ghost" id="clear-batch" type="button">Clear queue</button></div>
+    <div id="batch-summary" class="batch-summary"></div>
+    <div id="batch-out"></div>
+  </section>
+
+  <section class="panel" id="p-records">
+    <h3>Live blockchain records</h3>
+    <p class="sub" id="rec-sub">Read directly from the smart contract.</p>
+    <div class="actions" style="margin:0 0 14px"><button class="btn ghost" onclick="loadRecords()">Refresh</button><span id="rec-link"></span></div>
+    <div class="scroll" id="rec-out"></div>
+  </section>
+
+  <p class="foot-note">Test network only. AI and similarity results are estimates. Blockchain proves who registered a fingerprint and when, not who created the image.</p>
+</div></main>
+  </div>
+</div><script>
+
+"use strict";
+/* ================= CONFIG ================= */
+const DEFAULT_CONTRACT = "0x5D809364C28A68dB6f2EA0502f11eD67F45F3c6d";
+const SEPOLIA_HEX = "0xaa36a7", SEPOLIA_ID = 11155111;
+const SEPOLIA_PARAMS = [{chainId:SEPOLIA_HEX, chainName:"Sepolia", nativeCurrency:{name:"Sepolia Ether", symbol:"ETH", decimals:18}, rpcUrls:["https://rpc.sepolia.org"], blockExplorerUrls:["https://sepolia.etherscan.io"]}];
+const RPCS = ["https://ethereum-sepolia-rpc.publicnode.com", "https://sepolia.drpc.org", "https://rpc.sepolia.org"];
+const SEL = {register:"0xcf2d31fb", idOf:"0xcb5728a4", count:"0x06661abd", records:"0x34461067"};
+const SIMILAR_LIMIT = 10;               // max differing bits (of 64) to call an image an edited copy
+const AI_MODEL = "onnx-community/CommunityForensics-DeepfakeDet-ViT-ONNX"; // optional browser model, skipped if it cannot load
+const TRANSFORMERS_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1";
+
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const short = (h, a=6, b=4) => h.length > a+b+2 ? h.slice(0,a+2)+"…"+h.slice(-b) : h;
+const fmtTime = t => new Date(t*1000).toLocaleString("en-GB", {day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+
+/* ================= TABS ================= */
+$$(".tab").forEach(b => b.onclick = () => {
+  $$(".tab").forEach(x => x.classList.toggle("active", x === b));
+  $$(".panel").forEach(p => p.classList.toggle("active", p.id === "p-" + b.dataset.tab));
+  if (b.dataset.tab === "records") loadRecords();
+});
+
+/* ================= CONTRACT SETTING ================= */
+const ADDR_RE = /^0x[0-9a-fA-F]{40}$/;
+function getContract(){ try { return localStorage.getItem("pc_contract") || DEFAULT_CONTRACT; } catch(e){ return DEFAULT_CONTRACT; } }
+function refreshContractUI(){
+  $("#contract").value = getContract();
+  const c = getContract();
+  $("#contractMsg").innerHTML = c ? "" : '<div class="notice info">Paste the address of your deployed Registry contract on Sepolia, then press Save.</div>';
+  const railContract = $("#rail-contract"), railExplorer = $("#rail-explorer");
+  if (railContract) railContract.textContent = c ? short(c, 8, 6) : "Not configured";
+  if (railExplorer && c) railExplorer.href = "https://sepolia.etherscan.io/address/" + encodeURIComponent(c);
+}
+function saveContract(){
+  const v = $("#contract").value.trim();
+  if (!ADDR_RE.test(v)) { $("#contractMsg").innerHTML = '<div class="notice bad">That is not a valid contract address.</div>'; return; }
+  try { localStorage.setItem("pc_contract", v); } catch(e){}
+  $("#contractMsg").innerHTML = '<div class="notice ok">Contract saved.</div>';
+  loadRecords();
+}
+
+/* ================= RPC (read-only, no wallet) ================= */
+async function rpc(method, params=[]){
+  let last;
+  for (const url of RPCS){
+    try{
+      const r = await fetch(url, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({jsonrpc:"2.0", id:1, method, params})});
+      const j = await r.json();
+      if (j.error) { if (/revert|execution/i.test(j.error.message||"")) throw new Error(j.error.message); last = new Error(j.error.message); continue; }
+      return j.result;
+    }catch(e){ last = e; if (/revert|execution/i.test(e.message||"")) throw e; }
+  }
+  throw new Error("Could not reach a Sepolia RPC node. Check your internet. " + (last?.message||""));
+}
+const word = n => BigInt(n).toString(16).padStart(64,"0");
+async function ethCall(data){ return rpc("eth_call", [{to:needContract(), data}, "latest"]); }
+function needContract(){ return needContractAddr(); }
+function needContractAddr(){ const c=getContract(); if(!ADDR_RE.test(c)) throw new Error("Set the contract address first (box at the top of the app)."); return c; }
+async function chainCount(){ return parseInt(await ethCall(SEL.count), 16); }
+async function chainIdOf(shaHex){ return parseInt(await ethCall(SEL.idOf + shaHex.replace(/^0x/,"")), 16); }
+async function chainRecord(i){
+  const h = (await ethCall(SEL.records + word(i))).slice(2);
+  const sha = h.slice(0,64), owner = "0x" + h.slice(128,192).slice(24), time = parseInt(h.slice(192,256),16);
+  const off = parseInt(h.slice(64,128),16)*2, len = parseInt(h.slice(off,off+64),16);
+  const hex = h.slice(off+64, off+64+len*2);
+  const phash = new TextDecoder().decode(Uint8Array.from(hex.match(/../g)||[], x=>parseInt(x,16)));
+  return {index:i, sha, phash, owner, time};
+}
+async function waitReceipt(tx){
+  for (let i=0;i<40;i++){
+    const r = await rpc("eth_getTransactionReceipt", [tx]);
+    if (r) return r;
+    await new Promise(r=>setTimeout(r,3000));
+  }
+  return null;
+}
+
+/* ================= FINGERPRINTS (in the browser) ================= */
+async function sha256Hex(buf){
+  const d = await crypto.subtle.digest("SHA-256", buf);
+  return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+function downscale(bmp){
+  let w = bmp.width, h = bmp.height, src = bmp;
+  while (w > 128 && h > 128){
+    const nw = Math.max(64, w>>1), nh = Math.max(64, h>>1);
+    const c = document.createElement("canvas"); c.width = nw; c.height = nh;
+    const x = c.getContext("2d"); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.drawImage(src,0,0,nw,nh);
+    src = c; w = nw; h = nh;
+  }
+  return src;
+}
+const COS = Array.from({length:8}, (_,k)=>Array.from({length:32}, (_,n)=>Math.cos(Math.PI/32*(n+0.5)*k)));
+async function perceptualHash(blob){
+  const bmp = await createImageBitmap(blob);
+  const small = downscale(bmp);
+  const c = document.createElement("canvas"); c.width = c.height = 32;
+  const x = c.getContext("2d", {willReadFrequently:true}); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+  x.fillStyle = "#fff"; x.fillRect(0,0,32,32); x.drawImage(small,0,0,32,32);
+  const d = x.getImageData(0,0,32,32).data, g = new Float64Array(1024);
+  for (let i=0;i<1024;i++) g[i] = 0.299*d[i*4] + 0.587*d[i*4+1] + 0.114*d[i*4+2];
+  const low = [];
+  for (let u=0;u<8;u++) for (let v=0;v<8;v++){
+    let s = 0;
+    for (let y=0;y<32;y++){ const cy = COS[u][y]; for (let xx=0;xx<32;xx++) s += g[y*32+xx]*cy*COS[v][xx]; }
+    low.push(s);
+  }
+  const sorted = [...low].sort((a,b)=>a-b), med = (sorted[31]+sorted[32])/2;
+  const bits = low.map(v => v > med ? "1" : "0").join("");
+  return BigInt("0b"+bits).toString(16).padStart(16,"0");
+}
+function hamming(a, b){
+  let x = BigInt("0x"+a) ^ BigInt("0x"+b), n = 0;
+  while (x) { n += Number(x & 1n); x >>= 1n; }
+  return n;
+}
+async function fingerprint(file){
+  const buf = await file.arrayBuffer();
+  return {sha: await sha256Hex(buf), phash: await perceptualHash(file), buf};
+}
+
+/* ================= ORIGINALS STORE (this browser only) ================= */
+function idb(){ return new Promise((res,rej)=>{ const r = indexedDB.open("provenance",1); r.onupgradeneeded = ()=>r.result.createObjectStore("originals"); r.onsuccess = ()=>res(r.result); r.onerror = ()=>rej(r.error); }); }
+async function saveOriginal(sha, blob){ try{ const db = await idb(); await new Promise((res,rej)=>{ const t = db.transaction("originals","readwrite"); t.objectStore("originals").put(blob, sha); t.oncomplete = res; t.onerror = ()=>rej(t.error); }); }catch(e){} }
+async function loadOriginal(sha){ try{ const db = await idb(); return await new Promise((res)=>{ const q = db.transaction("originals").objectStore("originals").get(sha); q.onsuccess = ()=>res(q.result||null); q.onerror = ()=>res(null); }); }catch(e){ return null; } }
+
+/* ================= WALLET (MetaMask preferred) ================= */
+const announced = [];
+window.addEventListener("eip6963:announceProvider", e => announced.push(e.detail));
+window.dispatchEvent(new Event("eip6963:requestProvider"));
+let provider = null, account = null, chainHex = null;
+function pickProvider(){
+  const mm = announced.find(p => p.info && p.info.rdns === "io.metamask");
+  return mm ? mm.provider : (window.ethereum || null);
+}
+function renderWallet(){
+  const btn = $("#wbtn"), dot = $("#wdot");
+  if (!account){ btn.textContent = "Connect Wallet"; dot.className = "dot"; return; }
+  const ok = chainHex === SEPOLIA_HEX;
+  btn.textContent = short(account,4,4) + (ok ? " · Sepolia" : " · wrong network");
+  dot.className = "dot " + (ok ? "on" : "wrong");
+}
+async function connectWallet(){
+  const btn = $("#wbtn");
+  if (btn) btn.disabled = true;
+  try{
+    provider = pickProvider();
+    if (!provider){
+      window.dispatchEvent(new Event("eip6963:requestProvider"));
+      provider = window.ethereum || pickProvider();
+    }
+    if (!provider){
+      const localFile = location.protocol === "file:";
+      alert(localFile
+        ? "No browser wallet was detected. This page is open as a local file (file://), where wallet extensions may not connect. Start a local web server (for example VS Code Live Server) and open the http://localhost address, then try again."
+        : "No browser wallet was detected. Unlock your wallet extension, refresh this page, and try again.");
+      return null;
+    }
+    const accs = await provider.request({method:"eth_requestAccounts"});
+    account = accs[0] || null;
+    if (!account) return null;
+    chainHex = await provider.request({method:"eth_chainId"});
+    if (chainHex !== SEPOLIA_HEX){
+      try{
+        await provider.request({method:"wallet_switchEthereumChain", params:[{chainId:SEPOLIA_HEX}]});
+      }catch(e){
+        if (e.code === 4902) await provider.request({method:"wallet_addEthereumChain", params:SEPOLIA_PARAMS});
+        else throw e;
+      }
+      chainHex = await provider.request({method:"eth_chainId"});
+    }
+    if (provider.on && !provider.__provenanceListeners){
+      provider.on("accountsChanged", a => { account = a[0] || null; renderWallet(); });
+      provider.on("chainChanged", c => { chainHex = c; renderWallet(); });
+      provider.__provenanceListeners = true;
+    }
+    renderWallet();
+    return account;
+  }catch(e){
+    if (e.code === 4001) alert("Wallet connection was rejected. Click Connect Wallet and approve the request in your wallet.");
+    else alert("Could not connect wallet: " + (e.message || "Unknown wallet error"));
+    return null;
+  }finally{
+    if (btn) btn.disabled = false;
+  }
+}
+function encodeRegister(shaHex, phash){
+  const bytes = [...new TextEncoder().encode(phash)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  const pad = h => h.padEnd(Math.ceil(h.length/64)*64, "0");
+  return SEL.register + shaHex + word(64) + word(bytes.length/2) + pad(bytes);
+}
+
+/* ================= UPLOAD WIDGETS ================= */
+function wireDrop(el, handler){
+  const input = $("input", el);
+  input.onchange = () => input.files[0] && handler(input.files[0]);
+  ["dragenter","dragover"].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); el.classList.add("over"); }));
+  ["dragleave","drop"].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); el.classList.remove("over"); }));
+  el.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) handler(f); });
+}
+function previewHTML(url, fp){
+  return `<div class="preview"><img src="${url}" alt="preview"><div><b>Image fingerprint</b>
+    <div class="kv"><div><b>SHA-256</b><span class="mono">${fp.sha}</span></div><div><b>Perceptual hash</b><span class="mono">${fp.phash}</span></div></div></div></div>`;
+}
+
+/* ================= REGISTER ================= */
+wireDrop($("#drop-reg"), async file => {
+  const out = $("#reg-out"); out.innerHTML = '<div class="notice info">Computing fingerprint…</div>';
+  try{
+    const fp = await fingerprint(file), url = URL.createObjectURL(file);
+    out.innerHTML = previewHTML(url, fp) + '<div class="actions"><button class="btn primary" id="regbtn">Register on Sepolia</button><span id="regstate"></span></div><div id="regmsg"></div>';
+    $("#regbtn").onclick = () => doRegister(file, fp);
+  }catch(e){ out.innerHTML = `<div class="notice bad">${esc(e.message)}</div>`; }
+});
+async function doRegister(file, fp){
+  const msg = $("#regmsg"), btn = $("#regbtn");
+  try{
+    needContractAddr();
+    btn.disabled = true; msg.innerHTML = '<div class="notice info">Checking the blockchain…</div>';
+    if (await chainIdOf(fp.sha)) { msg.innerHTML = '<div class="notice warn">This exact image is already registered.</div>'; btn.disabled = false; return; }
+    if (!account || chainHex !== SEPOLIA_HEX) { const a = await connectWallet(); if (!a) { btn.disabled = false; msg.innerHTML=""; return; } }
+    if (chainHex !== SEPOLIA_HEX) { msg.innerHTML = '<div class="notice bad">Switch your wallet to the Sepolia network and try again.</div>'; btn.disabled = false; return; }
+    msg.innerHTML = '<div class="notice info">Confirm the transaction in your wallet…</div>';
+    const tx = await provider.request({method:"eth_sendTransaction", params:[{from:account, to:getContract(), data:encodeRegister(fp.sha, fp.phash)}]});
+    await saveOriginal(fp.sha, file);
+    msg.innerHTML = `<div class="notice info"><span class="spin" style="display:inline-block;vertical-align:-2px"></span> Transaction sent. Waiting for confirmation… <a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/tx/${tx}">View on Etherscan</a></div>`;
+    const rc = await waitReceipt(tx);
+    if (rc && rc.status === "0x1") msg.innerHTML = `<div class="notice ok"><b>Registered on the blockchain.</b> Block ${parseInt(rc.blockNumber,16)}. <a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/tx/${tx}">View transaction on Etherscan</a><div class="mono" style="font-size:.8rem;margin-top:6px;word-break:break-all">${tx}</div></div>`;
+    else if (rc) msg.innerHTML = `<div class="notice bad">The transaction failed. <a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/tx/${tx}">View on Etherscan</a></div>`;
+    else msg.innerHTML = `<div class="notice warn">Still pending. Check <a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/tx/${tx}">Etherscan</a> in a minute.</div>`;
+  }catch(e){
+    msg.innerHTML = `<div class="notice bad">${esc(e.code === 4001 ? "You rejected the transaction." : (e.message || e))}</div>`;
+  }
+  btn.disabled = false;
+}
+
+/* ================= BATCH VERIFY ================= */
+let batchQueue = [];
+const batchInput = $("#batch-files"), batchDrop = $("#drop-batch");
+function renderBatchQueue(){
+  const host = $("#batch-queue"), count = $("#batch-count");
+  if (count) count.textContent = batchQueue.length;
+  host.innerHTML = "";
+  batchQueue.forEach((file, i) => {
+    const row = document.createElement("div"); row.className = "batch-chip";
+    const name = document.createElement("span"); name.textContent = file.name;
+    const size = document.createElement("small"); size.textContent = (file.size/1024).toFixed(1) + " KB";
+    const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Remove"; remove.setAttribute("aria-label", "Remove " + file.name);
+    remove.onclick = () => { batchQueue.splice(i,1); renderBatchQueue(); };
+    row.append(name,size,remove); host.appendChild(row);
+  });
+}
+function addBatchFiles(files){
+  const errors=[];
+  for(const file of files){
+    if(!["image/png","image/jpeg","image/webp"].includes(file.type)){errors.push(file.name + ": unsupported file type");continue;}
+    if(file.size > 10*1024*1024){errors.push(file.name + ": larger than 10 MB");continue;}
+    if(batchQueue.length >= 50){errors.push("Queue limit is 50 images");break;}
+    if(!batchQueue.some(f=>f.name===file.name && f.size===file.size && f.lastModified===file.lastModified)) batchQueue.push(file);
+  }
+  $("#batch-msg").innerHTML = errors.length ? `<div class="notice warn">${errors.map(esc).join("<br>")}</div>` : "";
+  renderBatchQueue();
+}
+batchInput.onchange = () => { if(batchInput.files) addBatchFiles(batchInput.files); batchInput.value=""; };
+["dragenter","dragover"].forEach(ev=>batchDrop.addEventListener(ev,e=>{e.preventDefault();batchDrop.classList.add("over");}));
+["dragleave","drop"].forEach(ev=>batchDrop.addEventListener(ev,e=>{e.preventDefault();batchDrop.classList.remove("over");}));
+batchDrop.addEventListener("drop",e=>addBatchFiles(e.dataTransfer.files));
+$("#clear-batch").onclick = () => { batchQueue=[]; $("#batch-out").innerHTML=""; $("#batch-summary").textContent=""; $("#batch-msg").innerHTML=""; renderBatchQueue(); };
+$("#run-batch").onclick = async () => {
+  const button=$("#run-batch"), out=$("#batch-out"), summary=$("#batch-summary");
+  if(!batchQueue.length){$("#batch-msg").innerHTML='<div class="notice info">Choose at least one image first.</div>';return;}
+  try{needContractAddr();}catch(e){$("#batch-msg").innerHTML=`<div class="notice bad">${esc(e.message)}</div>`;return;}
+  const files=[...batchQueue], totals={exact:0,similar:0,none:0,error:0};
+  button.disabled=true; out.innerHTML=""; summary.textContent="Starting batch verification…";
+  for(let i=0;i<files.length;i++){
+    button.textContent=`Checking ${i+1} of ${files.length}…`;
+    const card=document.createElement("details"); card.className="batch-result"; card.open=i===0;
+    const title=document.createElement("summary"); title.textContent=files[i].name; card.appendChild(title);
+    const result=document.createElement("div"); card.appendChild(result); out.appendChild(card);
+    const r=await runAgent(files[i],result); totals[r.kind]=(totals[r.kind]||0)+1;
+    summary.textContent=`${i+1}/${files.length} checked · ${totals.exact} originals · ${totals.similar} possible edits · ${totals.none} no on-chain match · ${totals.error} errors`;
+  }
+  button.disabled=false; button.textContent="Run batch verification";
+};
+/* ================= VERIFY (the agent) ================= */
+wireDrop($("#drop-ver"), file => runAgent(file));
+function stepEl(title){
+  const d = document.createElement("div"); d.className = "step";
+  d.innerHTML = `<div class="ic"><span class="spin"></span></div><div><div class="t">${esc(title)}</div><div class="d">Working…</div></div>`;
+  return d;
+}
+function finishStep(el, detail, state="done"){
+  el.className = "step " + state;
+  $(".ic", el).innerHTML = state === "done" ? "✓" : "–";
+  $(".d", el).textContent = detail;
+}
+async function runAgent(file, out = $("#ver-out")){
+  out.innerHTML = '<div class="notice info">Preparing…</div>';
+  let fp;
+  try{ needContractAddr(); fp = await fingerprint(file); }
+  catch(e){ out.innerHTML = `<div class="notice bad">${esc(e.message)}</div>`; return {kind:"error", error:e.message}; }
+  const url = URL.createObjectURL(file), contract = getContract();
+  out.innerHTML = previewHTML(url, fp) + '<div id="verdict"></div><div id="matchbox"></div><div class="steps"><h5>Agent steps</h5><div id="steps"></div></div>';
+  const steps = $("#steps", out);
+  const add = t => { const e = stepEl(t); steps.appendChild(e); return e; };
+  const src = `Source: contract ${short(contract,6,4)} on Sepolia`;
+  let match = null, kind = "none";
+  try{
+    let s = add("1. Fingerprint the image");
+    finishStep(s, "SHA-256 and perceptual hash computed in your browser. Source: your uploaded file");
+
+    s = add("2. Exact hash lookup on the blockchain");
+    const id = await chainIdOf(fp.sha);
+    if (id){ match = await chainRecord(id-1); match.distance = 0; kind = "exact"; finishStep(s, `Exact match found. ${src}`); }
+    else finishStep(s, `No exact match. ${src}`);
+
+    if (!match){
+      s = add("3. Search for visually similar registered images");
+      const n = await chainCount(); let best = null;
+      for (let i=0;i<n;i++){
+        const r = await chainRecord(i), dist = hamming(fp.phash, r.phash);
+        if (!best || dist < best.distance) best = {...r, distance:dist};
+      }
+      if (best && best.distance <= SIMILAR_LIMIT){ match = best; kind = "similar"; finishStep(s, `Closest record #${best.index+1}, hash distance ${best.distance} of 64. ${src}`); }
+      else finishStep(s, n ? `Closest record was too different (distance ${best.distance} of 64). ${src}` : `No records on the contract yet. ${src}`);
+    }
+
+    renderVerdict(kind, match, out);
+    if (match) await renderMatch(match, url, out);
+
+    if (!match){
+      s = add("4. Metadata signals");
+      const sig = metadataSignals(new Uint8Array(fp.buf));
+      finishStep(s, sig.length ? "Found: " + sig.join(", ") + ". Source: bytes of your uploaded file" : "No editor or AI-tool markers found in the file. This is weak evidence either way. Source: bytes of your uploaded file");
+
+      s = add("5. AI-generated image check (optional)");
+      try{
+        const r = await aiCheck(file, s);
+        finishStep(s, r);
+      }catch(e){ finishStep(s, "Skipped: the browser AI model could not be loaded (" + (e.message||e) + ").", "skip"); }
+    }
+  }catch(e){
+    const verdict = $("#verdict", out);
+    if (verdict) verdict.innerHTML = `<div class="notice bad">${esc(e.message || e)}</div>`;
+    return {kind:"error", error:e.message || String(e)};
+  }
+  return {kind, match};
+}
+function renderVerdict(kind, m, out=document){
+  const v = $("#verdict", out);
+  if (kind === "exact") v.innerHTML = `<div class="verdict ok"><h4>Registered original</h4><p>This exact image was registered on ${fmtTime(m.time)} by wallet ${short(m.owner,6,4)}.</p></div>`;
+  else if (kind === "similar") v.innerHTML = `<div class="verdict warn"><h4>Possibly an edited copy of a registered image</h4><p>It is very similar to a record registered on ${fmtTime(m.time)} by wallet ${short(m.owner,6,4)}. The original is shown below.</p></div>`;
+  else v.innerHTML = `<div class="verdict info"><h4>No on-chain record found</h4><p>Authenticity cannot be verified. This does not mean the image is real or fake, only that no matching original was registered.</p></div>`;
+}
+async function renderMatch(m, uploadedUrl, out=document){
+  const orig = await loadOriginal(m.sha);
+  let origHTML, integrity = "";
+  if (orig){
+    const ok = (await sha256Hex(await orig.arrayBuffer())) === m.sha;
+    origHTML = `<figure><img src="${URL.createObjectURL(orig)}" alt="original"><figcaption>Original registered image</figcaption></figure>`;
+    integrity = ok ? '<div class="notice ok">Original file integrity verified against the on-chain hash.</div>' : '<div class="notice bad">Warning: the stored file does not match the on-chain hash.</div>';
+  } else origHTML = '<div class="missing">The original file is not stored in this browser. Only its fingerprint is on the blockchain.</div>';
+  const sim = Math.round((64 - m.distance)/64*100);
+  $("#matchbox", out).innerHTML = `<div class="compare"><figure><img src="${uploadedUrl}" alt="uploaded"><figcaption>Image you uploaded</figcaption></figure>${origHTML}</div>
+    <div class="stats"><div class="stat"><small>Hash similarity</small><b>${sim}%</b></div><div class="stat"><small>Registered on chain</small><b>${fmtTime(m.time)}</b></div><div class="stat"><small>Hash distance</small><b>${m.distance} / 64</b></div></div>
+    <div class="foot-note">Owner wallet: <a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/address/${m.owner}" class="mono">${m.owner}</a></div>${integrity}`;
+}function metadataSignals(bytes){
+  const text = new TextDecoder("latin1").decode(bytes.slice(0, 200000));
+  const marks = [["Adobe Photoshop","Photoshop"],["GIMP","GIMP"],["Lightroom","Lightroom"],["Canva","Canva"],["Stable Diffusion","Stable Diffusion"],["Midjourney","Midjourney"],["DALL","DALL-E"],["OpenAI","OpenAI"],["Adobe Firefly","Firefly"],["c2pa","C2PA credentials"],["jumb","C2PA/JUMBF block"]];
+  const found = marks.filter(([k]) => text.includes(k)).map(([,n]) => n);
+  if (!text.includes("Exif") && !found.length) found.push("no camera (EXIF) data");
+  return found;
+}
+let aiPipe = null;
+async function aiCheck(file, stepNode){
+  $(".d", stepNode).textContent = "Loading model (first time can take a minute)…";
+  if (!aiPipe){
+    const { pipeline } = await import(TRANSFORMERS_URL);
+    aiPipe = await pipeline("image-classification", AI_MODEL);
+  }
+  const res = await aiPipe(URL.createObjectURL(file), {top_k: 3});
+  const top = res.map(r => `${r.label} ${(r.score*100).toFixed(0)}%`).join(", ");
+  const ai = res.find(r => /fake|ai|synth|generat|artificial|deepfake/i.test(r.label));
+  return (ai ? `AI-generated signal ${(ai.score*100).toFixed(0)}%. ` : "") + `Model output: ${top}. Estimate only. Source: ${AI_MODEL}`;
+}
+
+/* ================= RECORDS ================= */
+async function loadRecords(){
+  const out = $("#rec-out"), sub = $("#rec-sub");
+  try{
+    const c = needContractAddr();
+    $("#rec-link").innerHTML = `<a target="_blank" rel="noopener" href="https://sepolia.etherscan.io/address/${c}">View contract on Etherscan</a>`;
+    out.innerHTML = '<div class="notice info">Reading from the blockchain…</div>';
+    const n = await chainCount();
+    sub.textContent = `Read directly from the smart contract. Total records: ${n}.`;
+    const railCount = $("#rail-count");
+    if (railCount) railCount.textContent = n.toLocaleString();
+    if (!n){ out.innerHTML = '<div class="notice info">No images registered yet.</div>'; return; }
+    const rows = [];
+    for (let i=n-1;i>=0;i--) rows.push(await chainRecord(i));
+    out.innerHTML = `<table><thead><tr><th>#</th><th>Registered at</th><th>Owner wallet</th><th>SHA-256</th><th>pHash</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.index+1}</td><td>${fmtTime(r.time)}</td><td><a class="mono" target="_blank" rel="noopener" href="https://sepolia.etherscan.io/address/${r.owner}">${short(r.owner,6,4)}</a></td><td class="mono" title="${r.sha}">${short(r.sha,8,6)}</td><td class="mono">${esc(r.phash)}</td></tr>`).join("")}</tbody></table>`;
+  }catch(e){ out.innerHTML = `<div class="notice bad">${esc(e.message||e)}</div>`; }
+}
+
+/* ================= BOOT ================= */
+const themeToggle = $("#themeToggle");
+function applyTheme(mode){
+  document.documentElement.setAttribute("data-theme",mode);
+  themeToggle.textContent = mode === "dark" ? "Light mode" : "Dark mode";
+  themeToggle.setAttribute("aria-label",mode === "dark" ? "Switch to light theme" : "Switch to dark theme");
+  try{localStorage.setItem("pc-theme",mode)}catch(e){}
+}
+applyTheme(document.documentElement.getAttribute("data-theme")||"dark");
+themeToggle.onclick = () => applyTheme(document.documentElement.getAttribute("data-theme")==="dark" ? "light" : "dark");
+refreshContractUI();
+loadRecords();
+{ const t = (location.hash || "").slice(1); if (["register","verify","batch","records"].includes(t)) $(`.tab[data-tab=${t}]`).click(); }
+</script>
+</body>
+</html>

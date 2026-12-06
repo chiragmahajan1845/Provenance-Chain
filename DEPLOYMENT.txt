@@ -1,0 +1,26 @@
+PROVENANCE CHAIN - DEPLOYMENT
+=============================
+
+The website reads and writes to a Registry contract on Sepolia. Registry.sol
+and abi.json are included in this folder. Deploy the contract once before using
+Register, Verify, or Blockchain records.
+
+Deploy with Remix
+-----------------
+1. Open https://remix.ethereum.org and create/open Registry.sol.
+2. Compile with Solidity 0.8.19.
+3. In Deploy & Run, choose Injected Provider - MetaMask. In MetaMask, select
+   Sepolia and confirm Remix is connected to Sepolia.
+4. Deploy Registry and approve the transaction in your wallet. This uses
+   Sepolia test ETH, not mainnet ETH.
+5. Copy the deployed contract address from Remix.
+6. Open app.html through VS Code Live Server (http://localhost), paste the
+   address into Contract (Sepolia), and press Save.
+7. Use Connect Wallet to connect an account, then register an image.
+
+Important
+---------
+- Never paste a seed phrase or private key into the website.
+- A deployment address is specific to the network. The app expects Sepolia.
+- The supplied UI reference contained sample addresses and records; those are
+  mock data and must not be used as deployment details.
