@@ -1,16 +1,31 @@
-# ProvenanceChain: Blockchain-Based Supply Chain Provenance & Counterfeit Detection
+# Provenance Chain
 
-**Author:** Chirag Mahajan (Roll No: 2025A1R095 | Third Sem, Section A4)
+A browser-based dApp for registering image fingerprints on Ethereum Sepolia and checking whether uploaded images match or resemble registered images.
 
-## Project Overview
-ProvenanceChain records each stage of a physical product's journey as an immutable event on-chain using Solidity smart contracts and Polygon L2 architecture.
+## What it does
 
-- **Smart Contract:** Solidity (`contracts/ProvenanceChain.sol`)
-- **Backend & Ingestion:** Python & `web3.py`
-- **Frontend & Verification:** Streamlit (`app.py`)
-- **Dataset:** Simulated logistics milestones based on the DataCo Smart Supply Chain dataset
+- Connects to MetaMask on Sepolia.
+- Registers an image’s SHA-256 fingerprint and perceptual hash on-chain after you approve the wallet transaction.
+- Checks SHA-256 for an exact match with a registered image.
+- Uses perceptual hash (pHash) to flag visually similar images that may be edited, resized, or compressed copies.
+- Includes an optional browser-based AI model that estimates whether an image may be AI-generated.
+- Lets you verify one image or a batch and browse blockchain records.
 
-## Setup & Running
-1. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
+The image itself is not stored on the blockchain. Similarity and AI results are estimates, not proof that an image is authentic, altered, or AI-generated.
+
+## Run locally
+
+1. Serve this folder with VS Code Live Server or another local web server.
+2. Open `index.html` at its `http://localhost` address. A browser wallet may not connect when the page is opened as `file://`.
+3. Connect MetaMask, select Sepolia, and configure the Registry contract address if needed.
+4. To register an image, upload it and approve the transaction in MetaMask. Use Sepolia test ETH only.
+
+The optional AI model loads in the browser and needs an internet connection. Its first load may take a little time. If it cannot load, blockchain and hash-based checks can still run.
+
+## Contract
+
+- `Registry.sol` — Solidity registry contract
+- `abi.json` — contract ABI
+- `DEPLOYMENT.txt` — deployment and setup instructions
+
+The app expects a Registry contract deployed on Sepolia. Contract addresses are network-specific.
